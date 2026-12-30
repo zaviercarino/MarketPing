@@ -1,5 +1,7 @@
 import finnhub
 import os
+from datetime import datetime
+from .models import StockQuote
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -10,6 +12,8 @@ class MarketDataClient():
     def __init__(self):
         self.client = finnhub.Client(data_key)
 
-    def get_quote(self, symbol: str) -> dict:
+    def get_quote(self, symbol: str) -> StockQuote:
         data_dict = self.client.quote(symbol)
-        return data_dict
+        stock_quote = StockQuote(symbol, data_dict["c"], data_dict["pc"], datetime.fromtimestamp(data_dict["t"]))
+
+        return stock_quote
