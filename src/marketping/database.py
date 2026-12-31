@@ -29,14 +29,34 @@ class MarketDatabase:
                             (stockquote.symbol, stockquote.price, stockquote.previous_close, stockquote.timestamp.isoformat())
                             )
 
-    def get_quotes(self, stock_symbol : str) -> list[StockQuote]:
+    def get_quotes(self, stock_symbol : str, start_date : datetime | None = None, end_date : datetime | None = None) -> list[StockQuote]:
         symbol = stock_symbol.upper().strip()
+        if start_date and end_date and start_date > end_date: 
+            raise ValueError("Start Date Exceeds End Date.")
+        
         with sqlite3.connect(self.database_path) as conn:
+            query = "SELECT * FROM stock_quotes WHERE symbol = ?"
+            parameters = [symbol]
+
+            if start_date is not None and end_date is not None:
+                query += " AND timestamp >= ? AND timestamp <= ?"
+                start_date.isoformat()
+                end_date.isoformat()
+                parameters.append(start_date)
+                parameters.append(end_date)
+            elif start_date is not None:
+                query += " AND timestamp >= ?"
+                start_date.isoformat()
+                parameters.append(start_date)
+            elif end_date is not None:
+                query += " AND timestamp <= ?"
+                end_date.isoformat()
+                parameters.append(end_date)
+            query += " ORDER BY timestamp DESC"
+
             cursor = conn.cursor()
-            cursor.execute("""
-                            SELECT * FROM stock_quotes WHERE symbol = ? ORDER BY timestamp DESC;
-                            """,
-                           (symbol,))
+            cursor.execute(query, parameters)
+            
             stored_quotes = cursor.fetchall()
             stored_quotes_list = []
             for quote in stored_quotes:
