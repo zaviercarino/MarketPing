@@ -47,7 +47,7 @@ class MarketDataClient:
             raise ValueError(f"Invalid symbol: {symbol}")
 
         return StockQuote(
-        symbol=symbol,
+            symbol=symbol,
             price=data_dict["c"],
             previous_close=data_dict["pc"],
             timestamp=datetime.fromtimestamp(data_dict["t"])
