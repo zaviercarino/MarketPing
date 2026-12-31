@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime
 from .models import StockQuote
 
 class MarketDatabase:
@@ -27,3 +28,18 @@ class MarketDatabase:
                             """,
                             (stockquote.symbol, stockquote.price, stockquote.previous_close, stockquote.timestamp.isoformat())
                             )
+
+    def get_quotes(self, stock_symbol : str) -> list[StockQuote]:
+        symbol = stock_symbol.upper().strip()
+        with sqlite3.connect(self.database_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                            SELECT * FROM stock_quotes WHERE symbol = ? ORDER BY timestamp DESC;
+                            """,
+                           (symbol,))
+            stored_quotes = cursor.fetchall()
+            stored_quotes_list = []
+            for quote in stored_quotes:
+                new_quote = StockQuote(quote[1], quote[2], quote[3], datetime.fromisoformat(quote[4]))
+                stored_quotes_list.append(new_quote)
+            return stored_quotes_list
