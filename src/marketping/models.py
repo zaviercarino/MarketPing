@@ -20,10 +20,10 @@ class StockQuote:
         return (self.price_change)/self.previous_close * 100
 
 class AlertType(Enum):
-    PRICE_ABOVE = 1
-    PRICE_BELOW = 2
-    PERCENTAGE_ABOVE = 3
-    PERCENTAGE_BELOW = 4
+    PRICE_ABOVE = "price_above"
+    PRICE_BELOW = "price_below"
+    PERCENTAGE_ABOVE = "percentage_above"
+    PERCENTAGE_BELOW = "percentage_below"
 
 @dataclass
 class PriceAlert:
